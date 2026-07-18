@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw brand source files (not needed to build the site)
+/images/
+/Tul Kul Brand (3).html
+/Tul Kul Products.html

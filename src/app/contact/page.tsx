@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
+import {
+  CONTACT_EMAIL,
+  CONTACT_NAME,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  WHATSAPP_DISPLAY,
+  whatsappUrl,
+} from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Contact — Tul Kul",
@@ -25,12 +33,42 @@ export default function ContactPage() {
           <h2 className="font-serif text-2xl text-ink">Reach us</h2>
           <dl className="mt-6 space-y-5 text-sm">
             <div>
-              <dt className="text-walnut">Email</dt>
-              <dd className="mt-1 text-ink">hello@tulkul.in</dd>
+              <dt className="text-walnut">Name</dt>
+              <dd className="mt-1 text-ink">{CONTACT_NAME}</dd>
             </div>
             <div>
-              <dt className="text-walnut">Phone</dt>
-              <dd className="mt-1 text-ink">+91 00000 00000</dd>
+              <dt className="text-walnut">Email</dt>
+              <dd className="mt-1 text-ink">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-rust">
+                  {CONTACT_EMAIL}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-walnut">Phone &amp; WhatsApp</dt>
+              <dd className="mt-1 text-ink">
+                <a
+                  href={whatsappUrl("Hello Tul Kul!")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-rust"
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-walnut">Instagram</dt>
+              <dd className="mt-1 text-ink">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-rust"
+                >
+                  @{INSTAGRAM_HANDLE}
+                </a>
+              </dd>
             </div>
             <div>
               <dt className="text-walnut">Studio</dt>

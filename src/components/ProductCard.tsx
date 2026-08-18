@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import Icon from "@/components/icons/Icon";
@@ -16,17 +17,19 @@ export default function ProductCard({
   const heading = dark ? "text-[#efe2c8]" : "text-ink";
   const sub = dark ? "text-[#c9b58e]" : "text-walnut-light";
   const meta = dark ? "text-[#a98f66]" : "text-label-dark";
-  const iconColor = dark ? "text-[#efe2c8]" : "text-ink";
 
   return (
     <Link
       href={`/products/${product.category}/${product.slug}`}
       className={`group flex flex-col overflow-hidden rounded-md ${bg} shadow-[0_20px_36px_rgba(47,32,19,0.28)] transition-transform hover:-translate-y-1`}
     >
-      <div className="flex h-[150px] items-center justify-center sm:h-[170px]">
-        <Icon
-          name={product.icon}
-          className={`h-[100px] w-auto transition-transform duration-300 group-hover:scale-105 sm:h-[115px] ${iconColor}`}
+      <div className="relative h-[170px] w-full overflow-hidden sm:h-[190px]">
+        <Image
+          src={product.photo}
+          alt={product.name}
+          fill
+          sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
       </div>
       <div

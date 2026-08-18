@@ -1,0 +1,75 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  }
+
+  const body = (await request.json()) as {
+    dbOrderId: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  };
+
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keySecret) {
+    return NextResponse.json(
+      { error: "Razorpay is not configured" },
+      { status: 500 }
+    );
+  }
+
+  const expectedSignature = createHmac("sha256", keySecret)
+    .update(`${body.razorpay_order_id}|${body.razorpay_payment_id}`)
+    .digest("hex");
+
+  const expected = Buffer.from(expectedSignature);
+  const actual = Buffer.from(body.razorpay_signature);
+  const valid =
+    expected.length === actual.length &&
+    timingSafeEqual(expected, actual);
+
+  if (!valid) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  // Confirm this order belongs to the caller before elevating to admin.
+  const { data: order } = await supabase
+    .from("orders")
+    .select("id, user_id, razorpay_order_id")
+    .eq("id", body.dbOrderId)
+    .single();
+
+  if (!order || order.user_id !== user.id) {
+    return NextResponse.json({ error: "Order not found" }, { status: 404 });
+  }
+  if (order.razorpay_order_id !== body.razorpay_order_id) {
+    return NextResponse.json({ error: "Order mismatch" }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("orders")
+    .update({
+      status: "paid",
+      razorpay_payment_id: body.razorpay_payment_id,
+      razorpay_signature: body.razorpay_signature,
+      paid_at: new Date().toISOString(),
+    })
+    .eq("id", body.dbOrderId);
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json({ success: true });
+}

@@ -10,14 +10,13 @@ import {
   useState,
 } from "react";
 import type { Product } from "@/lib/types";
-import type { IconName } from "@/components/icons/Icon";
 
 export type CartItem = {
   slug: string;
   name: string;
   price: number;
   weight: string;
-  icon: IconName;
+  photo: string;
   qty: number;
 };
 
@@ -81,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             name: product.name,
             price: product.price,
             weight: product.weight,
-            icon: product.icon,
+            photo: product.photo,
             qty,
           },
         ];
